@@ -1,0 +1,66 @@
+### Test: Get all todos
+GET http://localhost:3000/api/todos
+Content-Type: application/json
+
+###
+
+### Test: Get a specific todo by ID
+GET http://localhost:3000/api/todos/1
+Content-Type: application/json
+
+###
+
+### Test: Create a new todo
+POST http://localhost:3000/api/todos
+Content-Type: application/json
+
+{
+  "title": "Learn Node.js"
+}
+
+###
+
+### Test: Update a todo (mark as completed)
+PUT http://localhost:3000/api/todos/1
+Content-Type: application/json
+
+{
+  "completed": true
+}
+
+###
+
+### Test: Delete a todo
+DELETE http://localhost:3000/api/todos/1
+Content-Type: application/json
+
+###
+
+### Test: Try to get a non-existent todo (404 error)
+GET http://localhost:3000/api/todos/999
+Content-Type: application/json
+
+###
+
+### Test: Try to create a todo without a title (400 error)
+POST http://localhost:3000/api/todos
+Content-Type: application/json
+
+{
+  "title": ""
+}
+
+###
+
+### Test: Try to update a todo with invalid ID (404 error)
+PUT http://localhost:3000/api/todos/999
+Content-Type: application/json
+
+{
+  "completed": true
+}
+
+###
+
+### Test: Try to update a todo with invalid ID (404 error)
+DELETE http://localhost:3000/api/todos/999

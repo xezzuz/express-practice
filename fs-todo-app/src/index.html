@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Notes App</title>
+  <style>
+	body {
+	  font-family: Arial, sans-serif;
+	  max-width: 600px;
+	  margin: 2rem auto;
+	  padding: 1rem;
+	}
+	h1 {
+	  text-align: center;
+	}
+	#note-form {
+	  display: flex;
+	  gap: 10px;
+	  margin-bottom: 20px;
+	}
+	#note-form input {
+	  flex: 1;
+	  padding: 0.5rem;
+	}
+	#notes-list {
+	  list-style: none;
+	  padding: 0;
+	}
+	.note {
+	  display: flex;
+	  justify-content: space-between;
+	  padding: 0.5rem;
+	  margin-bottom: 0.5rem;
+	  border: 1px solid #ccc;
+	  border-radius: 4px;
+	}
+	button.delete {
+	  background: red;
+	  color: white;
+	  border: none;
+	  cursor: pointer;
+	  padding: 4px 8px;
+	}
+  </style>
+</head>
+<body>
+  <h1>Notes</h1>
+  <form id="note-form">
+	<input type="text" id="note-input" placeholder="Enter a note..." required />
+	<button type="submit">Add</button>
+  </form>
+  <ul id="notes-list"></ul>
+
+  <script>
+	const form = document.getElementById('note-form');
+	const input = document.getElementById('note-input');
+	const notesList = document.getElementById('notes-list');
+
+	async function fetchNotes() {
+	  const res = await fetch('/notes');
+	  const notes = await res.json();
+	  renderNotes(notes);
+	}
+
+	function renderNotes(notes) {
+	  notesList.innerHTML = '';
+	  notes.forEach(note => {
+		const li = document.createElement('li');
+		li.className = 'note';
+		li.innerHTML = `
+		  <span>${note.text}</span>
+		  <button class="delete" onclick="deleteNote('${note.id}')">X</button>
+		`;
+		notesList.appendChild(li);
+	  });
+	}
+
+	form.addEventListener('submit', async (e) => {
+	  e.preventDefault();
+	  const text = input.value.trim();
+	  if (!text) return;
+	  await fetch('/notes', {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify({ text })
+	  });
+	  input.value = '';
+	  fetchNotes();
+	});
+
+	async function deleteNote(id) {
+	  await fetch(`/notes/${id}`, { method: 'DELETE' });
+	  fetchNotes();
+	}
+
+	// Initial load
+	fetchNotes();
+  </script>
+</body>
+</html>
